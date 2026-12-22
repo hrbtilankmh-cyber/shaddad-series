@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استوديو المسلسلات المتكامل — CapCut & AI</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --surface: #1e293b;
+      --border: #334155;
+      --primary: #7c3aed;
+      --primary-2: #2563eb;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+    }
+    .app {
+      max-width: 860px;
+      margin: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    }
+    .top {
+      padding: 16px 18px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .top h1 { margin: 0; font-size: 1.15rem; }
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 700;
+      background: rgba(255,255,255,.18);
+    }
+    .body { padding: 16px; display: grid; gap: 12px; }
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .box.ok { border-color: rgba(16,185,129,.65); }
+    .box.lock { border-color: rgba(245,158,11,.65); }
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .plan {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .plan .price { color: var(--accent); font-weight: 800; font-size: 1.05rem; margin: 4px 0; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: .84rem; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea, button {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 11px 12px;
+      font-size: .94rem;
+      font-family: inherit;
+    }
+    input, select, textarea { background: #0b1120; color: var(--text); outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #60a5fa; }
+    button { border: 0; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    .btn-main { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; }
+    .btn-ok { background: var(--accent); color: #052e16; }
+    .btn-warn { background: var(--warn); color: #1c1917; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sub { background: #334155; color: #f8fafc; }
+    .out {
+      background: #060911;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      white-space: pre-wrap;
+      line-height: 1.75;
+      min-height: 220px;
+      font-size: .92rem;
+    }
+    .muted { color: var(--muted); font-size: .82rem; }
+    .pay-link {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--warn);
+      color: #1c1917;
+      font-weight: 800;
+      padding: 11px;
+      border-radius: 10px;
+    }
+    .ep-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .ep-bar select { width: auto; min-width: 190px; }
+    details summary { cursor: pointer; font-weight: 700; color: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <h1 id="brandTitle">🎬 استوديو المسلسلات المتكامل</h1>
+      <span class="pill" id="badge">جاري الفحص...</span>
+    </div>
+
+    <div class="body">
+      <div class="box" id="accessBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong id="accessTitle">حالة الخطة</strong>
+            <div class="muted" id="accessDesc"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="toggleDemoSub" class="btn-sub" style="width:auto;padding:8px 12px;">تفعيل/إلغاء اشتراك تجريبي</button>
+            <button id="resetFreeDay" class="btn-sub" style="width:auto;padding:8px 12px;">إعادة ضبط عداد اليوم</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="plans">
+        <div class="plan">
+          <strong>الخطة المجانية</strong>
+          <div class="price">3 أيام / أسبوع</div>
+          <div class="muted">الجمعة، السبت، الأحد (حلقة واحدة يوميًا)</div>
+        </div>
+        <div class="plan">
+          <strong>الباقة الشهرية</strong>
+          <div class="price">$9.99 / شهر</div>
+          <div class="muted">مسلسلات كاملة + مقاطع 60 ثانية</div>
+        </div>
+        <div class="plan">
+          <strong>الباقة السنوية</strong>
+          <div class="price">$79 / سنة</div>
+          <div class="muted">توفير 34% + تصدير غير محدود</div>
+        </div>
+      </div>
+
+      <details>
+        <summary>💰 إعدادات أرباحك ورابط الدفع / الأفلييت (بدون رقم هاتف)</summary>
+        <div style="margin-top:10px;display:grid;gap:8px;">
+          <input id="ownerBrand" placeholder="اسم علامتك أو قناتك (مثال: استوديو اليمن)" />
+          <input id="payoutUrl" placeholder="رابط الدفع أو الاشتراك أو الأفلييت الخاص بك (https://...)" />
+          <input id="unlockCode" placeholder="كود تفعيل للمشتركين (مثال: VIP2026)" />
+          <button type="button" class="btn-warn" id="saveRevenue">حفظ إعدادات الأرباح</button>
+        </div>
+      </details>
+
+      <details>
+        <summary>🔌 ربط API حقيقي (يدعم OpenAI-compatible و Gemini)</summary>
+        <div style="margin-top:10px;display:grid;gap:8px;">
+          <select id="apiProvider">
+            <option value="openai">OpenAI / متوافق معه (Chat Completions)</option>
+            <option value="gemini">Google Gemini REST API</option>
+          </select>
+          <input id="apiUrl" placeholder="رابط API (مثال: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent)" />
+          <input id="apiKey" type="password" placeholder="مفتاح API (يُحفظ محليًا فقط)" />
+          <button type="button" class="btn-sub" id="saveApi">حفظ إعدادات API</button>
+        </div>
+      </details>
+
+      <div class="grid2">
+        <div>
+          <label for="seriesTitle">اسم المسلسل</label>
+          <input id="seriesTitle" value="حكايات الشارع" />
+        </div>
+        <div>
+          <label for="episodes">عدد الحلقات</label>
+          <select id="episodes">
+            <option value="1">حلقة واحدة (مجاني في الأيام الـ 3)</option>
+            <option value="3">مسلسل قصير (3 حلقات)</option>
+            <option value="5">مسلسل كامل (5 حلقات)</option>
+            <option value="8">موسم كامل (8 حلقات)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="idea">فكرة المسلسل</label>
+        <input id="idea" value="شاب يبدأ بمشروع صغير في حارته ويتحوّل إلى قصة نجاح ملهمة" />
+      </div>
+
+      <div class="grid3">
+        <div>
+          <label for="chars">الشخصيات</label>
+          <input id="chars" value="أحمد، سارة، العم صالح" />
+        </div>
+        <div>
+          <label for="style">الطابع والصوت</label>
+          <select id="style">
+            <option value="كوميدي يمني — صوت رجال">كوميدي يمني — صوت رجال</option>
+            <option value="دراما اجتماعية — صوت نسائي">دراما اجتماعية — صوت نسائي</option>
+            <option value="غموض وتشويق — راوي">غموض وتشويق — راوي</option>
+          </select>
+        </div>
+        <div>
+          <label for="clipSeconds">مدة المقطع لـ CapCut</label>
+          <select id="clipSeconds">
+            <option value="60">60 ثانية (مقاطع قصيرة)</option>
+            <option value="120">120 ثانية (مقاطع أطول)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="box" id="payWallBox" style="display:none;gap:8px;">
+        <strong>لفتح المسلسلات الكاملة أو التوليد خارج الأيام المجانية:</strong>
+        <a id="payoutLink" class="pay-link" href="#" target="_blank" rel="noopener">اشترك أو ادعم الآن</a>
+        <div class="grid2">
+          <input id="codeInput" placeholder="أدخل كود التفعيل" />
+          <button type="button" class="btn-ok" id="applyCode">تفعيل الكود</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-main" id="genSeries">🎭 ولّد المسلسل الكامل + مقاطع CapCut</button>
+
+      <div class="ep-bar">
+        <label for="epFilter" style="margin:0;">عرض الحلقة:</label>
+        <select id="epFilter">
+          <option value="all">كل الحلقات</option>
+        </select>
+        <button type="button" class="btn-sub" id="speakEp" style="width:auto;">🔊 قراءة الحلقة المحددة</button>
+        <button type="button" class="btn-danger" id="stopSpeak" style="width:auto;">⏹ إيقاف الصوت</button>
+      </div>
+
+      <div class="grid3">
+        <button type="button" class="btn-ok" id="exportJson">📦 تنزيل حزمة JSON</button>
+        <button type="button" class="btn-warn" id="exportCapcut">✂️ تنزيل نص CapCut (.txt)</button>
+        <button type="button" class="btn-sub" id="copyBtn">📋 نسخ النص</button>
+      </div>
+
+      <button type="button" class="btn-sub" id="shareBtn">📤 مشاركة</button>
+
+      <div class="muted" id="status">جاهز.</div>
+      <div class="out" id="output"></div>
+    </div>
+  </div>
+
+  <script>
+    const FREE_DAYS = [5, 6, 0]; // الجمعة، السبت، الأحد
+    const K_SUB = "studio_sub_v2";
+    const K_REV = "studio_rev_v2";
+    const K_API = "studio_api_v2";
+    const K_FREE_USED = "studio_free_day_v2";
+    const K_LAST_PROJECT = "studio_last_project_v2";
+
+    let generatedEpisodes = [];
+    let currentViewText = "";
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+    function isFreeDay() {
+      return FREE_DAYS.includes(new Date().getDay());
+    }
+    function isSubActive() {
+      return localStorage.getItem(K_SUB) === "1";
+    }
+    function freeUsedToday() {
+      return localStorage.getItem(K_FREE_USED) === todayKey();
+    }
+    function getRev() {
+      return JSON.parse(localStorage.getItem(K_REV) || '{"brand":"استوديو المسلسلات المتكامل","payoutUrl":"","code":"VIP2026"}');
+    }
+    function getApi() {
+      return JSON.parse(localStorage.getItem(K_API) || '{"provider":"openai","url":"","key":""}');
+    }
+
+    function setStatus(msg) {
+      document.getElementById("status").textContent = msg;
+    }
+
+    function refreshUI() {
+      const rev = getRev();
+      document.getElementById("brandTitle").textContent = `🎬 ${rev.brand || "استوديو المسلسلات المتكامل"}`;
+
+      const badge = document.getElementById("badge");
+      const box = document.getElementById("accessBox");
+      const title = document.getElementById("accessTitle");
+      const desc = document.getElementById("accessDesc");
+      const payWall = document.getElementById("payWallBox");
+      const payLink = document.getElementById("payoutLink");
+
+      payLink.href = rev.payoutUrl || "#";
+      payLink.textContent = rev.payoutUrl
+        ? `اشترك أو ادعم عبر ${rev.brand || "الرابط المباشر"}`
+        : "أضف رابط الدفع أو الأفلييت الخاص بك من الإعدادات";
+
+      box.classList.remove("ok", "lock");
+      if (isSubActive()) {
+        box.classList.add("ok");
+        badge.textContent = "PRO — مفتوح";
+        title.textContent = "اشتراك مفعّل (مسلسلات كاملة)";
+        desc.textContent = "متاح لك توليد جميع الحلقات وتقسيمها إلى مقاطع CapCut وتصديرها.";
+        payWall.style.display = "none";
+      } else if (isFreeDay() && !freeUsedToday()) {
+        box.classList.add("ok");
+        badge.textContent = "مجاني اليوم";
+        title.textContent = "الخطة المجانية متاحة اليوم (3 أيام/أسبوع)";
+        desc.textContent = "متاح لك توليد حلقة واحدة اليوم؛ للمسلسلات الكاملة فعّل الاشتراك.";
+        payWall.style.display = "grid";
+      } else {
+        box.classList.add("lock");
+        badge.textContent = "مقيد";
+        title.textContent = isFreeDay() ? "تم استخدام الحلقة المجانية اليوم" : "خارج الأيام المجانية (الجمعة، السبت، الأحد)";
+        desc.textContent = "فعّل اشتراكًا أو أدخل كود التفعيل لمتابعة التوليد.";
+        payWall.style.display = "grid";
+      }
+    }
+
+    function buildEpisodes(title, idea, chars, style, count, clipSec) {
+      const list = chars.split(/،|,/).map(s => s.trim()).filter(Boolean);
+      const c1 = list[0] || "أحمد";
+      const c2 = list[1] || "سارة";
+      const c3 = list[2] || "العم صالح";
+      const arcs = [
+        "البداية وطرح الفكرة",
+        "أول عقبة ومواجهة ساخرة",
+        "تحوّل غير متوقع",
+        "نصيحة ذهبية تغيّر المسار",
+        "ذروة الأحداث",
+        "اختبار الثقة",
+        "لحظة الحسم",
+        "الخاتمة وبداية موسم جديد"
+      ];
+      const episodes = [];
+      for (let i = 1; i <= count; i++) {
+        const arc = arcs[(i - 1) % arcs.length];
+        episodes.push({
+          episode: i,
+          arc,
+          clip_duration_seconds: clipSec,
+          clips: [
+            {
+              clip: 1,
+              duration: `${clipSec}s`,
+              screen_text: `الحلقة ${i}: ${arc}`,
+              visual: `لقطة 9:16 افتتاحية لـ ${c1} في موقع الحدث — ${idea}`,
+              dialogue: `${c1}: شوفوا كيف تبدأ الحلقة ${i} من "${title}"!`
+            },
+            {
+              clip: 2,
+              duration: `${clipSec}s`,
+              screen_text: "المواجهة والقرار",
+              visual: `حوار قريب بين ${c1} و${c2} بإضاءة واضحة`,
+              dialogue: `${c2}: هل تظن أن ${c3} سيوافق على هذا؟`
+            },
+            {
+              clip: 3,
+              duration: `${clipSec}s`,
+              screen_text: "الخلاصة والتشويق",
+              visual: `لقطة ختامية مع دعوة لمتابعة الحلقة التالية`,
+              dialogue: `${c3}: العبرة ليست في البداية، بل في الاستمرار.`
+            }
+          ]
+        });
+      }
+      return episodes;
+    }
+
+    function formatEpisodes(title, style, episodes, filterVal = "all") {
+      const list = filterVal === "all"
+        ? episodes
+        : episodes.filter(ep => String(ep.episode) === String(filterVal));
+
+      let text = `🎬 المسلسل: ${title}\n🎭 الطابع: ${style}\nعدد الحلقات المعروضة: ${list.length}\n\n`;
+      for (const ep of list) {
+        text += `=== الحلقة ${ep.episode}: ${ep.arc} (مقاطع ${ep.clip_duration_seconds} ثانية) ===\n`;
+        for (const cl of ep.clips) {
+          text += `• مقطع ${cl.clip} [${cl.duration}] | نص الشاشة: "${cl.screen_text}"\n`;
+          text += `  بصري 9:16: ${cl.visual}\n`;
+          text += `  حوار: ${cl.dialogue}\n`;
+        }
+        text += "\n";
+      }
+      return text.trim();
+    }
+
+    function syncEpisodeFilter() {
+      const sel = document.getElementById("epFilter");
+      sel.innerHTML = `<option value="all">كل الحلقات (${generatedEpisodes.length})</option>`;
+      for (const ep of generatedEpisodes) {
+        const opt = document.createElement("option");
+        opt.value = String(ep.episode);
+        opt.textContent = `الحلقة ${ep.episode}: ${ep.arc}`;
+        sel.appendChild(opt);
+      }
+    }
+
+    function renderOutput() {
+      const title = document.getElementById("seriesTitle").value.trim() || "مسلسل جديد";
+      const style = document.getElementById("style").value;
+      const filterVal = document.getElementById("epFilter").value;
+      currentViewText = formatEpisodes(title, style, generatedEpisodes, filterVal);
+      document.getElementById("output").textContent = currentViewText;
+    }
+
+    async function callExternalAI(prompt) {
+      const api = getApi();
+      if (!api.url || !api.key) return null;
+
+      if (api.provider === "gemini") {
+        const sep = api.url.includes("?") ? "&" : "?";
+        const res = await fetch(`${api.url}${sep}key=${encodeURIComponent(api.key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        });
+        if (!res.ok) throw new Error("Gemini HTTP " + res.status);
+        const data = await res.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+      }
+
+      const res = await fetch(api.url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${api.key}`
+        },
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          messages: [{ role: "user", content: prompt }]
+        })
+      });
+      if (!res.ok) throw new Error("OpenAI HTTP " + res.status);
+      const data = await res.json();
+      return data?.choices?.[0]?.message?.content?.trim() || null;
+    }
+
+    async function generateSeries() {
+      const requested = Number(document.getElementById("episodes").value);
+      const clipSec = Number(document.getElementById("clipSeconds").value);
+      const sub = isSubActive();
+      const freeOk = isFreeDay() && !freeUsedToday();
+
+      if (!sub && !freeOk) {
+        refreshUI();
+        setStatus("التوليد متاح في الأيام المجانية (حلقة واحدة) أو مع الاشتراك.");
+        return;
+      }
+
+      const count = sub ? requested : 1;
+      const title = document.getElementById("seriesTitle").value.trim() || "مسلسل جديد";
+      const idea = document.getElementById("idea").value.trim() || "قصة قصيرة";
+      const chars = document.getElementById("chars").value.trim() || "أحمد، سارة";
+      const style = document.getElementById("style").value;
+
+      setStatus("جاري توليد المسلسل...");
+      generatedEpisodes = buildEpisodes(title, idea, chars, style, count, clipSec);
+      syncEpisodeFilter();
+      renderOutput();
+
+      const api = getApi();
+      if (sub && api.url && api.key) {
+        try {
+          const prompt = `اكتب مسلسلًا بعنوان "${title}" من ${count} حلقات (${style}). الفكرة: ${idea}. الشخصيات: ${chars}. قسّم كل حلقة إلى 3 مقاطع عمودية 9:16 مدة كل مقطع ${clipSec} ثانية مع نص شاشة وحوار.`;
+          const aiText = await callExternalAI(prompt);
+          if (aiText) {
+            currentViewText = aiText;
+            document.getElementById("output").textContent = aiText;
+            setStatus(`تم توليد ${count} حلقة عبر API الحقيقي.`);
+          }
+        } catch (err) {
+          setStatus(`تعذر الاتصال بـ API (${err.message})، تم عرض التوليد المحلي المتكامل.`);
+        }
+      } else {
+        setStatus(`تم توليد ${count} حلقة مع تقسيم CapCut (${clipSec} ثانية).`);
+      }
+
+      if (!sub && freeOk) {
+        localStorage.setItem(K_FREE_USED, todayKey());
+        refreshUI();
+      }
+
+      localStorage.setItem(K_LAST_PROJECT, JSON.stringify({
+        title, idea, chars, style, clipSec,
+        episodes: generatedEpisodes,
+        text: currentViewText
+      }));
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("genSeries").addEventListener("click", generateSeries);
+    document.getElementById("epFilter").addEventListener("change", renderOutput);
+
+    document.getElementById("speakEp").addEventListener("click", () => {
+      if (!currentViewText || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(currentViewText.slice(0, 1200));
+      utter.lang = "ar-SA";
+      window.speechSynthesis.speak(utter);
+      setStatus("جاري القراءة الصوتية للعرض الحالي...");
+    });
+
+    document.getElementById("stopSpeak").addEventListener("click", () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      setStatus("تم إيقاف القراءة الصوتية.");
+    });
+
+    document.getElementById("exportJson").addEventListener("click", () => {
+      if (!generatedEpisodes.length) return setStatus("ولّد مسلسلًا أولًا قبل التصدير.");
+      const rev = getRev();
+      const payload = {
+        brand: rev.brand,
+        aspect_ratio: "9:16",
+        capcut_ready: true,
+        episodes: generatedEpisodes,
+        rendered_text: currentViewText
+      };
+      downloadFile("series-pack.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+      setStatus("تم تنزيل حزمة JSON.");
+    });
+
+    document.getElementById("exportCapcut").addEventListener("click", () => {
+      if (!currentViewText) return setStatus("ولّد مسلسلًا أولًا قبل التصدير.");
+      downloadFile("capcut-script.txt", currentViewText, "text/plain;charset=utf-8");
+      setStatus("تم تنزيل ملف CapCut (.txt).");
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!currentViewText) return;
+      await navigator.clipboard?.writeText(currentViewText);
+      setStatus("تم نسخ النص.");
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      if (!currentViewText) return;
+      if (navigator.share) {
+        await navigator.share({ title: document.getElementById("seriesTitle").value, text: currentViewText.slice(0, 1500) });
+      } else {
+        setStatus("المشاركة غير مدعومة هنا؛ استخدم النسخ أو التنزيل.");
+      }
+    });
+
+    document.getElementById("saveRevenue").addEventListener("click", () => {
+      const rev = getRev();
+      localStorage.setItem(K_REV, JSON.stringify({
+        brand: document.getElementById("ownerBrand").value.trim() || "استوديو المسلسلات المتكامل",
+        payoutUrl: document.getElementById("payoutUrl").value.trim(),
+        code: document.getElementById("unlockCode").value.trim() || rev.code
+      }));
+      refreshUI();
+      setStatus("تم حفظ إعدادات الأرباح.");
+    });
+
+    document.getElementById("saveApi").addEventListener("click", () => {
+      localStorage.setItem(K_API, JSON.stringify({
+        provider: document.getElementById("apiProvider").value,
+        url: document.getElementById("apiUrl").value.trim(),
+        key: document.getElementById("apiKey").value.trim()
+      }));
+      setStatus("تم حفظ إعدادات API محليًا.");
+    });
+
+    document.getElementById("applyCode").addEventListener("click", () => {
+      const entered = document.getElementById("codeInput").value.trim();
+      const rev = getRev();
+      if (entered && entered === rev.code) {
+        localStorage.setItem(K_SUB, "1");
+        refreshUI();
+        setStatus("تم تفعيل الاشتراك بالكود.");
+      } else {
+        setStatus("كود التفعيل غير مطابق.");
+      }
+    });
+
+    document.getElementById("toggleDemoSub").addEventListener("click", () => {
+      if (isSubActive()) localStorage.removeItem(K_SUB);
+      else localStorage.setItem(K_SUB, "1");
+      refreshUI();
+    });
+
+    document.getElementById("resetFreeDay").addEventListener("click", () => {
+      localStorage.removeItem(K_FREE_USED);
+      refreshUI();
+      setStatus("تمت إعادة ضبط عداد اليوم المجاني.");
+    });
+
+    // تحميل البيانات المحفوظة
+    const initRev = getRev();
+    document.getElementById("ownerBrand").value = initRev.brand || "";
+    document.getElementById("payoutUrl").value = initRev.payoutUrl || "";
+    document.getElementById("unlockCode").value = initRev.code || "VIP2026";
+
+    const initApi = getApi();
+    document.getElementById("apiProvider").value = initApi.provider || "openai";
+    document.getElementById("apiUrl").value = initApi.url || "";
+
+    const savedProj = JSON.parse(localStorage.getItem(K_LAST_PROJECT) || "null");
+    if (savedProj && Array.isArray(savedProj.episodes) && savedProj.episodes.length) {
+      document.getElementById("seriesTitle").value = savedProj.title || "حكايات الشارع";
+      document.getElementById("idea").value = savedProj.idea || "";
+      document.getElementById("chars").value = savedProj.chars || "";
+      generatedEpisodes = savedProj.episodes;
+      syncEpisodeFilter();
+      renderOutput();
+      setStatus("تم استرجاع آخر مشروع محفوظ.");
+    }
+
+    refreshUI();
+  </script>
+</body>
+</html>
